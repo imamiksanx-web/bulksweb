@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Gizi - BULKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-text {
+            background: linear-gradient(135deg, #ff6b35, #f7931e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-calculator text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">Kalkulator Gizi</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Input Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Data Diri</h2>
+                    <p class="text-gray-600 mb-6">Lengkapi data untuk perhitungan akurat</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Usia</label>
+                            <input type="number" id="age" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" placeholder="25">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Kelamin</label>
+                            <select id="gender" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Pilih jenis kelamin</option>
+                                <option value="male">Pria</option>
+                                <option value="female">Wanita</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tingkat Aktivitas</label>
+                            <select id="activityLevel" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Pilih tingkat aktivitas</option>
+                                <option value="sedentary">Sedentary (Jarang bergerak)</option>
+                                <option value="light">Light (1-3x/minggu olahraga)</option>
+                                <option value="moderate">Moderate (3-5x/minggu olahraga)</option>
+                                <option value="active">Active (6-7x/minggu olahraga)</option>
+                                <option value="very_active">Very Active (Olahraga berat setiap hari)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Target</label>
+                            <select id="goal" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Pilih target</option>
+                                <option value="bulking">Bulking (Naik berat)</option>
+                                <option value="cutting">Cutting (Turun berat)</option>
+                                <option value="maintain">Maintain (Pertahankan)</option>
+                            </select>
+                        </div>
+
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <h4 class="font-semibold mb-2">Data Saat Ini:</h4>
+                            <div class="space-y-1 text-sm">
+                                <p>Berat: <span id="currentWeight">65</span> kg</p>
+                                <p>Tinggi: <span id="currentHeight">170</span> cm</p>
+                            </div>
+                        </div>
+
+                        <button onclick="calculateNutrition()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg transition">
+                            <i class="fas fa-calculator mr-2"></i>Hitung Nutrisi
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="lg:col-span-2">
+                <div id="resultsContainer" class="hidden">
+                    <!-- BMI & BMR Results -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-white rounded-lg shadow-lg p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">BMI & Status</h3>
+                                <i class="fas fa-weight text-orange-500 text-xl"></i>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-3xl font-bold text-orange-500 mb-2" id="bmiValue">-</div>
+                                <span id="bmiStatus" class="px-3 py-1 rounded-full text-sm">-</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow-lg p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="text-lg font-semibold text-gray-900">BMR & TDEE</h3>
+                                <i class="fas fa-fire text-blue-500 text-xl"></i>
+                            </div>
+                            <div class="space-y-2">
+                                <div class="flex justify-between">
+                                    <span>BMR:</span>
+                                    <span class="font-semibold" id="bmrValue">-</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>TDEE:</span>
+                                    <span class="font-semibold" id="tdeeValue">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Macro Targets -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Target Harian</h3>
+                        <p class="text-gray-600 mb-4">Kebutuhan nutrisi harian untuk target <span id="targetGoal">-</span> Anda</p>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-orange-500" id="calorieTarget">-</div>
+                                <p class="text-sm text-gray-600">Kalori</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-red-500" id="proteinTarget">-</div>
+                                <p class="text-sm text-gray-600">Protein</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-yellow-500" id="fatTarget">-</div>
+                                <p class="text-sm text-gray-600">Lemak</p>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-green-500" id="carbTarget">-</div>
+                                <p class="text-sm text-gray-600">Karbohidrat</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Rekomendasi Program</h3>
+                        <p class="text-gray-600 mb-4">Pilih program yang sesuai dengan gaya hidup Anda</p>
+                        <div class="space-y-4" id="recommendationsContainer">
+                            <!-- Recommendations will be loaded here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex gap-4">
+                        <a href="recipes.html" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2 rounded-lg transition">
+                            <i class="fas fa-utensils mr-2"></i>Lihat Resep
+                        </a>
+                        <a href="progress.html" class="border border-orange-500 text-orange-500 hover:bg-orange-50 px-6 py-2 rounded-lg transition">
+                            <i class="fas fa-chart-line mr-2"></i>Track Progress
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Initial State -->
+                <div id="initialState" class="bg-white rounded-lg shadow-lg p-12 text-center">
+                    <i class="fas fa-calculator text-6xl text-gray-300 mx-auto mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Perhitungan</h3>
+                    <p class="text-gray-600 mb-6">Lengkapi data diri dan klik "Hitung Nutrisi" untuk mendapatkan rekomendasi personal.</p>
+                    <div class="bg-blue-50 p-4 rounded-lg text-left max-w-md mx-auto">
+                        <div class="flex items-start gap-2">
+                            <i class="fas fa-info-circle text-blue-500 mt-0.5"></i>
+                            <div class="text-sm text-blue-700">
+                                <p class="font-semibold mb-1">Tips:</p>
+                                <ul class="space-y-1">
+                                    <li>• BMI mengukur rasio berat dan tinggi badan</li>
+                                    <li>• BMR adalah kalori yang dibakar saat istirahat</li>
+                                    <li>• TDEE adalah total kalori yang dibakar per hari</li>
+                                    <li>• Pilih target yang sesuai dengan goal Anda</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        // Load current user data
+        document.addEventListener('DOMContentLoaded', function() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            if (currentUser.weight && currentUser.height) {
+                document.getElementById('currentWeight').textContent = currentUser.weight;
+                document.getElementById('currentHeight').textContent = currentUser.height;
+            }
+            if (currentUser.target) {
+                document.getElementById('goal').value = currentUser.target;
+            }
+        });
+
+        function calculateNutrition() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            const age = document.getElementById('age').value;
+            const gender = document.getElementById('gender').value;
+            const activityLevel = document.getElementById('activityLevel').value;
+            const goal = document.getElementById('goal').value;
+
+            if (!currentUser.weight || !currentUser.height || !age || !gender || !activityLevel || !goal) {
+                alert('Mohon lengkapi semua data');
+                return;
+            }
+
+            // Calculate BMI
+            const heightInMeters = currentUser.height / 100;
+            const bmi = currentUser.weight / (heightInMeters * heightInMeters);
+            
+            // Calculate BMR using Mifflin-St Jeor Equation
+            let bmr;
+            if (gender === 'male') {
+                bmr = 10 * currentUser.weight + 6.25 * currentUser.height - 5 * parseInt(age) + 5;
+            } else {
+                bmr = 10 * currentUser.weight + 6.25 * currentUser.height - 5 * parseInt(age) - 161;
+            }
+
+            // Activity multipliers
+            const activityMultipliers = {
+                sedentary: 1.2,
+                light: 1.375,
+                moderate: 1.55,
+                active: 1.725,
+                very_active: 1.9
+            };
+
+            const tdee = bmr * activityMultipliers[activityLevel];
+
+            // Calculate targets based on goal
+            let calorieTarget = tdee;
+            let proteinTarget = currentUser.weight * 2.2; // 2.2g per kg
+            let fatTarget = currentUser.weight * 1.0; // 1g per kg
+            let carbTarget = (calorieTarget - (proteinTarget * 4) - (fatTarget * 9)) / 4;
+
+            if (goal === 'bulking') {
+                calorieTarget += 300;
+                proteinTarget = currentUser.weight * 2.5;
+            } else if (goal === 'cutting') {
+                calorieTarget -= 300;
+                proteinTarget = currentUser.weight * 2.5;
+            }
+
+            // Update UI
+            document.getElementById('bmiValue').textContent = bmi.toFixed(1);
+            document.getElementById('bmrValue').textContent = Math.round(bmr) + ' kalori';
+            document.getElementById('tdeeValue').textContent = Math.round(tdee) + ' kalori';
+            document.getElementById('calorieTarget').textContent = Math.round(calorieTarget);
+            document.getElementById('proteinTarget').textContent = Math.round(proteinTarget) + 'g';
+            document.getElementById('fatTarget').textContent = Math.round(fatTarget) + 'g';
+            document.getElementById('carbTarget').textContent = Math.round(carbTarget) + 'g';
+            document.getElementById('targetGoal').textContent = goal;
+
+            // Update BMI status
+            const bmiStatus = getBMIStatus(bmi);
+            const statusElement = document.getElementById('bmiStatus');
+            statusElement.textContent = bmiStatus;
+            statusElement.className = bmiStatus === 'Normal' ? 'px-3 py-1 rounded-full text-sm bg-green-100 text-green-800' : 'px-3 py-1 rounded-full text-sm bg-gray-100 text-gray-800';
+
+            // Generate recommendations
+            generateRecommendations(goal, bmi, tdee, calorieTarget);
+
+            // Show results
+            document.getElementById('resultsContainer').classList.remove('hidden');
+            document.getElementById('initialState').classList.add('hidden');
+        }
+
+        function getBMIStatus(bmi) {
+            if (bmi < 18.5) return 'Underweight';
+            if (bmi < 25) return 'Normal';
+            if (bmi < 30) return 'Overweight';
+            return 'Obese';
+        }
+
+        function generateRecommendations(goal, bmi, tdee, calorieTarget) {
+            const recommendations = [];
+
+            if (goal === 'bulking') {
+                recommendations.push(
+                    { id: 1, title: 'Bulking Bersih', description: 'Fokus pada makanan berkualitas tinggi dengan surplus 300 kalori', difficulty: 'Moderate' },
+                    { id: 2, title: 'Lean Bulk', description: 'Surplus kalori minimal dengan fokus protein tinggi', difficulty: 'Hard' },
+                    { id: 3, title: 'Dirty Bulk', description: 'Surplus kalori tinggi untuk berat badan naik cepat', difficulty: 'Easy' }
+                );
+            } else if (goal === 'cutting') {
+                recommendations.push(
+                    { id: 1, title: 'Cutting Bertahap', description: 'Defisit 300 kalori dengan cardio 3x seminggu', difficulty: 'Moderate' },
+                    { id: 2, title: 'Aggressive Cut', description: 'Defisit 500 kalori untuk hasil cepat', difficulty: 'Hard' },
+                    { id: 3, title: 'Slow Cut', description: 'Defisit 200 kalori untuk menjaga otot maksimal', difficulty: 'Easy' }
+                );
+            } else {
+                recommendations.push(
+                    { id: 1, title: 'Body Recomposition', description: 'Pertahankan kalori, fokus pada komposisi tubuh', difficulty: 'Hard' },
+                    { id: 2, title: 'Maintenance Plus', description: 'TDEE + 100 kalori untuk performa optimal', difficulty: 'Moderate' },
+                    { id: 3, title: 'Active Lifestyle', description: 'Fokus pada aktivitas fisik dan nutrisi seimbang', difficulty: 'Easy' }
+                );
+            }
+
+            const container = document.getElementById('recommendationsContainer');
+            container.innerHTML = recommendations.map(rec => `
+                <div class="p-4 border rounded-lg cursor-pointer transition-colors hover:border-orange-500 hover:bg-orange-50" onclick="selectRecommendation(${rec.id})">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${rec.title}</h4>
+                            <p class="text-sm text-gray-600 mt-1">${rec.description}</p>
+                        </div>
+                        <span class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded">${rec.difficulty}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function selectRecommendation(id) {
+            // Remove previous selections
+            document.querySelectorAll('#recommendationsContainer > div').forEach(el => {
+                el.classList.remove('border-orange-500', 'bg-orange-50');
+                el.classList.add('border-gray-200');
+            });
+            
+            // Add selection to clicked item
+            event.currentTarget.classList.remove('border-gray-200');
+            event.currentTarget.classList.add('border-orange-500', 'bg-orange-50');
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>500+ Resep Sehat - BULKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .scroll-hidden {
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        .scroll-hidden::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-utensils text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">500+ Resep Sehat</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Search and Filters -->
+        <div class="mb-8 space-y-4">
+            <div class="flex flex-col md:flex-row gap-4">
+                <!-- Search -->
+                <div class="flex-1 relative">
+                    <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Cari resep atau bahan..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                </div>
+
+                <!-- Category Filter -->
+                <select id="categoryFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Semua Kategori</option>
+                    <option value="protein">Protein</option>
+                    <option value="karbohidrat">Karbohidrat</option>
+                    <option value="vegetarian">Vegetarian</option>
+                    <option value="sarapan">Sarapan</option>
+                    <option value="minuman">Minuman</option>
+                </select>
+
+                <!-- Price Filter -->
+                <select id="priceFilter" class="px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                    <option value="">Semua Harga</option>
+                    <option value="0-10000">&lt; Rp 10.000</option>
+                    <option value="10000-20000">Rp 10.000 - 20.000</option>
+                    <option value="20000-30000">Rp 20.000 - 30.000</option>
+                    <option value="30000-999999">&gt; Rp 30.000</option>
+                </select>
+
+                <!-- View Mode Toggle -->
+                <div class="flex gap-2">
+                    <button id="gridViewBtn" onclick="setViewMode('grid')" class="px-3 py-2 bg-orange-500 text-white rounded-lg">
+                        <i class="fas fa-th"></i>
+                    </button>
+                    <button id="listViewBtn" onclick="setViewMode('list')" class="px-3 py-2 bg-gray-200 text-gray-700 rounded-lg">
+                        <i class="fas fa-list"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Results Count -->
+            <div class="flex items-center justify-between">
+                <p class="text-gray-600">
+                    Menampilkan <span id="resultsCount">6</span> dari <span id="totalCount">6</span> resep
+                </p>
+            </div>
+        </div>
+
+        <!-- Recipe Grid -->
+        <div id="recipeGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Recipes will be loaded here -->
+        </div>
+
+        <!-- Recipe List (Hidden by default) -->
+        <div id="recipeList" class="space-y-4 hidden">
+            <!-- Recipes will be loaded here -->
+        </div>
+
+        <!-- No Results -->
+        <div id="noResults" class="hidden text-center py-12">
+            <i class="fas fa-utensils text-6xl text-gray-300 mx-auto mb-4"></i>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">Tidak Ada Resep Ditemukan</h3>
+            <p class="text-gray-600 mb-4">Coba ubah filter atau kata kunci pencarian</p>
+            <button onclick="resetFilters()" class="border border-orange-500 text-orange-500 hover:bg-orange-50 px-4 py-2 rounded-lg">
+                Reset Filter
+            </button>
+        </div>
+    </main>
+
+    <!-- Recipe Detail Modal -->
+    <div id="recipeModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-8 max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modalTitle" class="text-2xl font-bold text-gray-900"></h3>
+                <button onclick="closeRecipeModal()" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div id="modalContent">
+                <!-- Recipe details will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        let currentViewMode = 'grid';
+        let filteredRecipes = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRecipes();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            document.getElementById('searchInput').addEventListener('input', filterRecipes);
+            document.getElementById('categoryFilter').addEventListener('change', filterRecipes);
+            document.getElementById('priceFilter').addEventListener('change', filterRecipes);
+        }
+
+        function loadRecipes() {
+            // Load recipes from script.js
+            filteredRecipes = [...recipes];
+            displayRecipes();
+        }
+
+        function filterRecipes() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const category = document.getElementById('categoryFilter').value;
+            const priceRange = document.getElementById('priceFilter').value;
+
+            filteredRecipes = recipes.filter(recipe => {
+                // Search filter
+                const matchesSearch = !searchTerm || 
+                    recipe.name.toLowerCase().includes(searchTerm) ||
+                    recipe.ingredients.toLowerCase().includes(searchTerm);
+
+                // Category filter
+                const matchesCategory = !category || recipe.category === category;
+
+                // Price filter
+                let matchesPrice = true;
+                if (priceRange) {
+                    const [min, max] = priceRange.split('-').map(Number);
+                    if (max) {
+                        matchesPrice = recipe.estimatedCost >= min && recipe.estimatedCost <= max;
+                    } else {
+                        matchesPrice = recipe.estimatedCost >= min;
+                    }
+                }
+
+                return matchesSearch && matchesCategory && matchesPrice;
+            });
+
+            displayRecipes();
+        }
+
+        function displayRecipes() {
+            const resultsCount = document.getElementById('resultsCount');
+            const totalCount = document.getElementById('totalCount');
+            const noResults = document.getElementById('noResults');
+            
+            resultsCount.textContent = filteredRecipes.length;
+            totalCount.textContent = recipes.length;
+
+            if (filteredRecipes.length === 0) {
+                document.getElementById('recipeGrid').classList.add('hidden');
+                document.getElementById('recipeList').classList.add('hidden');
+                noResults.classList.remove('hidden');
+                return;
+            }
+
+            noResults.classList.add('hidden');
+
+            if (currentViewMode === 'grid') {
+                displayGridView();
+            } else {
+                displayListView();
+            }
+        }
+
+        function displayGridView() {
+            const grid = document.getElementById('recipeGrid');
+            const list = document.getElementById('recipeList');
+            
+            grid.classList.remove('hidden');
+            list.classList.add('hidden');
+
+            grid.innerHTML = filteredRecipes.map(recipe => `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                    <div class="aspect-video bg-gray-200 relative">
+                        <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-full object-cover">
+                        <button onclick="toggleFavorite(${recipe.id})" class="absolute top-2 right-2 bg-white/80 hover:bg-white p-2 rounded-lg">
+                            <i class="fas fa-heart text-red-500"></i>
+                        </button>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-start justify-between mb-3">
+                            <h3 class="text-lg font-semibold text-gray-900">${recipe.name}</h3>
+                            <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded">${recipe.category}</span>
+                        </div>
+                        <p class="text-gray-600 mb-4 line-clamp-2">${recipe.ingredients}</p>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-orange-500">${recipe.calories}</div>
+                                <div class="text-xs text-gray-600">Kalori</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-green-500">${recipe.protein}g</div>
+                                <div class="text-xs text-gray-600">Protein</div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-1 text-sm text-gray-600">
+                                <i class="fas fa-dollar-sign"></i>
+                                Rp ${recipe.estimatedCost.toLocaleString('id-ID')}
+                            </div>
+                            <div class="flex items-center gap-1 text-sm text-gray-600">
+                                <i class="fas fa-clock"></i>
+                                30 menit
+                            </div>
+                        </div>
+
+                        <button onclick="showRecipeDetail(${recipe.id})" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg transition">
+                            Lihat Resep
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function displayListView() {
+            const grid = document.getElementById('recipeGrid');
+            const list = document.getElementById('recipeList');
+            
+            grid.classList.add('hidden');
+            list.classList.remove('hidden');
+
+            list.innerHTML = filteredRecipes.map(recipe => `
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <div class="flex gap-6">
+                        <div class="w-32 h-24 bg-gray-200 rounded-lg flex-shrink-0">
+                            <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-full object-cover rounded-lg">
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-start justify-between mb-2">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">${recipe.name}</h3>
+                                    <span class="px-2 py-1 bg-orange-100 text-orange-800 text-xs rounded">${recipe.category}</span>
+                                </div>
+                                <button onclick="toggleFavorite(${recipe.id})" class="text-red-500 hover:text-red-700">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                            
+                            <p class="text-gray-600 mb-3 line-clamp-2">${recipe.ingredients}</p>
+                            
+                            <div class="flex items-center gap-6 text-sm">
+                                <div class="flex items-center gap-1">
+                                    <span class="font-semibold text-orange-500">${recipe.calories}</span>
+                                    <span class="text-gray-600">kalori</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="font-semibold text-green-500">${recipe.protein}g</span>
+                                    <span class="text-gray-600">protein</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="fas fa-dollar-sign"></i>
+                                    <span>Rp ${recipe.estimatedCost.toLocaleString('id-ID')}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <i class="fas fa-clock"></i>
+                                    <span>30 menit</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <button onclick="showRecipeDetail(${recipe.id})" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">
+                                Lihat Resep
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function setViewMode(mode) {
+            currentViewMode = mode;
+            
+            // Update button styles
+            const gridBtn = document.getElementById('gridViewBtn');
+            const listBtn = document.getElementById('listViewBtn');
+            
+            if (mode === 'grid') {
+                gridBtn.className = 'px-3 py-2 bg-orange-500 text-white rounded-lg';
+                listBtn.className = 'px-3 py-2 bg-gray-200 text-gray-700 rounded-lg';
+            } else {
+                gridBtn.className = 'px-3 py-2 bg-gray-200 text-gray-700 rounded-lg';
+                listBtn.className = 'px-3 py-2 bg-orange-500 text-white rounded-lg';
+            }
+            
+            displayRecipes();
+        }
+
+        function showRecipeDetail(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+
+            const modal = document.getElementById('recipeModal');
+            const title = document.getElementById('modalTitle');
+            const content = document.getElementById('modalContent');
+
+            title.textContent = recipe.name;
+            content.innerHTML = `
+                <div class="space-y-6">
+                    <div class="aspect-video bg-gray-200 rounded-lg">
+                        <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-full object-cover rounded-lg">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-orange-500">${recipe.calories}</div>
+                            <div class="text-sm text-gray-600">Kalori</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-red-500">${recipe.protein}g</div>
+                            <div class="text-sm text-gray-600">Protein</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-yellow-500">${recipe.carbs}g</div>
+                            <div class="text-sm text-gray-600">Karbohidrat</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-2xl font-bold text-green-500">${recipe.fat}g</div>
+                            <div class="text-sm text-gray-600">Lemak</div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-900 mb-2">Bahan-bahan</h4>
+                        <p class="text-gray-600">${recipe.ingredients}</p>
+                    </div>
+
+                    <div>
+                        <h4 class="text-lg font-semibold text-gray-900 mb-2">Cara Memasak</h4>
+                        <p class="text-gray-600">${recipe.steps}</p>
+                    </div>
+
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-1 text-sm text-gray-600">
+                                <i class="fas fa-dollar-sign"></i>
+                                Rp ${recipe.estimatedCost.toLocaleString('id-ID')}
+                            </div>
+                            <div class="flex items-center gap-1 text-sm text-gray-600">
+                                <i class="fas fa-clock"></i>
+                                30 menit
+                            </div>
+                        </div>
+                        <button onclick="toggleFavorite(${recipe.id})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg">
+                            <i class="fas fa-heart mr-2"></i>Tambah ke Favorit
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRecipeModal() {
+            const modal = document.getElementById('recipeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function toggleFavorite(recipeId) {
+            const recipe = recipes.find(r => r.id === recipeId);
+            if (!recipe) return;
+
+            // Toggle favorite status
+            recipe.isFavorite = !recipe.isFavorite;
+
+            // Save to localStorage
+            if (recipe.isFavorite) {
+                if (!favorites.find(f => f.id === recipeId)) {
+                    favorites.push(recipe);
+                }
+            } else {
+                favorites = favorites.filter(f => f.id !== recipeId);
+            }
+            localStorage.setItem('favorites', JSON.stringify(favorites));
+
+            // Refresh display
+            displayRecipes();
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('categoryFilter').value = '';
+            document.getElementById('priceFilter').value = '';
+            filterRecipes();
+        }
+    </script>
+</body>
+</html>

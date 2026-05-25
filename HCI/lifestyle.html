@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lifestyle Tracker - BULKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-heart text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">Lifestyle Tracker</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Score Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Score Hari Ini</span>
+                    <i class="fas fa-bullseye text-orange-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="todayScore">-</div>
+                <span id="todayScoreBadge" class="px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded">-</span>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Rata-rata Mingguan</span>
+                    <i class="fas fa-calendar text-blue-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="weeklyAverage">-</div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                    <div id="weeklyProgressBar" class="bg-blue-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Target Harian</span>
+                    <i class="fas fa-chart-line text-green-500"></i>
+                </div>
+                <div class="text-2xl font-bold text-green-600">80%</div>
+                <p class="text-xs text-gray-500">minimal untuk hidup sehat</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Form -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Input Data Harian</h2>
+                    <p class="text-gray-600 mb-4">Track aktivitas dan kesehatan Anda hari ini</p>
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jam Tidur</label>
+                                <input type="number" id="sleepInput" step="0.5" placeholder="7.5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <p class="text-xs text-gray-500 mt-1">Ideal: 7-9 jam</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Olahraga (menit)</label>
+                                <input type="number" id="workoutInput" placeholder="30" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <p class="text-xs text-gray-500 mt-1">Ideal: 30+ menit</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Screen Time (jam)</label>
+                                <input type="number" id="screenTimeInput" step="0.5" placeholder="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <p class="text-xs text-gray-500 mt-1">Ideal: &lt; 4 jam</p>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Jumlah Makan</label>
+                                <input type="number" id="mealsInput" placeholder="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <p class="text-xs text-gray-500 mt-1">Ideal: 4-6x</p>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Tingkat Stres (1-10)</label>
+                            <select id="stressInput" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                <option value="">Pilih tingkat stres</option>
+                                <option value="1">1 - Sangat Rileks</option>
+                                <option value="2">2 - Rileks</option>
+                                <option value="3">3 - Cukup Rileks</option>
+                                <option value="4">4 - Sedikit Stres</option>
+                                <option value="5">5 - Normal</option>
+                                <option value="6">6 - Sedikit Stres</option>
+                                <option value="7">7 - Stres Sedang</option>
+                                <option value="8">8 - Cukup Stres</option>
+                                <option value="9">9 - Sangat Stres</option>
+                                <option value="10">10 - Sangat Stres</option>
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">Ideal: 1-3</p>
+                        </div>
+
+                        <button onclick="saveLifestyleData()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg transition">
+                            <i class="fas fa-save mr-2"></i>Simpan Data
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Breakdown -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Detail Score Hari Ini</h2>
+                    <p class="text-gray-600 mb-4">Pemecahan skor berdasarkan kategori</p>
+                    
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bed text-blue-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium">Tidur</span>
+                                    <span class="text-sm text-gray-600" id="sleepDisplay">0 jam</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="sleepProgress" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-running text-green-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium">Olahraga</span>
+                                    <span class="text-sm text-gray-600" id="workoutDisplay">0 menit</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="workoutProgress" class="bg-green-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-utensils text-orange-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium">Makan</span>
+                                    <span class="text-sm text-gray-600" id="mealsDisplay">0x</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="mealsProgress" class="bg-orange-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-mobile-alt text-purple-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium">Screen Time</span>
+                                    <span class="text-sm text-gray-600" id="screenTimeDisplay">0 jam</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="screenTimeProgress" class="bg-purple-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-brain text-red-600 text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center justify-between mb-1">
+                                    <span class="font-medium">Stres</span>
+                                    <span class="text-sm text-gray-600" id="stressDisplay">Level 0</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div id="stressProgress" class="bg-red-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weekly Trend -->
+        <div class="mt-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Trend Mingguan</h2>
+                <p class="text-gray-600 mb-4">Perkembangan lifestyle score Anda 7 hari terakhir</p>
+                
+                <div id="weeklyTrend" class="space-y-4">
+                    <!-- Weekly trend will be loaded here -->
+                </div>
+
+                <div id="noWeeklyData" class="text-center py-12">
+                    <i class="fas fa-heart text-6xl text-gray-300 mx-auto mb-4"></i>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Data Mingguan</h3>
+                    <p class="text-gray-600">Input data harian untuk melihat trend mingguan Anda.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let lifestyleLogs = [];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadLifestyleData();
+            updateDisplay();
+        });
+
+        function loadLifestyleData() {
+            const savedLifestyle = localStorage.getItem('lifestyleLogs');
+            if (savedLifestyle) {
+                lifestyleLogs = JSON.parse(savedLifestyle);
+            }
+            displayWeeklyTrend();
+        }
+
+        function calculateLifestyleScore(data) {
+            let score = 0;
+            
+            // Sleep score (0-25 points)
+            const sleep = parseFloat(data.sleep) || 0;
+            if (sleep >= 7 && sleep <= 9) score += 25;
+            else if (sleep >= 6 && sleep < 7) score += 20;
+            else if (sleep >= 9 && sleep <= 10) score += 20;
+            else if (sleep > 0) score += 10;
+
+            // Workout score (0-25 points)
+            const workout = parseFloat(data.workout) || 0;
+            if (workout >= 30) score += 25;
+            else if (workout >= 20) score += 20;
+            else if (workout >= 10) score += 15;
+            else if (workout > 0) score += 10;
+
+            // Screen time score (0-25 points) - lower is better
+            const screenTime = parseFloat(data.screenTime) || 0;
+            if (screenTime <= 2) score += 25;
+            else if (screenTime <= 4) score += 20;
+            else if (screenTime <= 6) score += 15;
+            else if (screenTime <= 8) score += 10;
+            else if (screenTime > 0) score += 5;
+
+            // Meals score (0-15 points)
+            const meals = parseInt(data.meals) || 0;
+            if (meals >= 4 && meals <= 6) score += 15;
+            else if (meals === 3) score += 12;
+            else if (meals >= 2) score += 8;
+            else if (meals > 0) score += 5;
+
+            // Stress score (0-10 points) - lower is better
+            const stress = parseInt(data.stress) || 0;
+            if (stress <= 3) score += 10;
+            else if (stress <= 5) score += 8;
+            else if (stress <= 7) score += 5;
+            else if (stress <= 10) score += 2;
+
+            return Math.round(score);
+        }
+
+        function saveLifestyleData() {
+            const sleep = document.getElementById('sleepInput').value;
+            const workout = document.getElementById('workoutInput').value;
+            const screenTime = document.getElementById('screenTimeInput').value;
+            const meals = document.getElementById('mealsInput').value;
+            const stress = document.getElementById('stressInput').value;
+
+            if (!sleep || !workout || !screenTime || !meals || !stress) {
+                alert('Mohon lengkapi semua data');
+                return;
+            }
+
+            const score = calculateLifestyleScore({
+                sleep,
+                workout,
+                screenTime,
+                meals,
+                stress
+            });
+
+            const newLog = {
+                id: Date.now().toString(),
+                date: new Date().toISOString(),
+                sleep: parseFloat(sleep),
+                workout: parseFloat(workout),
+                screenTime: parseFloat(screenTime),
+                meals: parseInt(meals),
+                stress: parseInt(stress),
+                score: score
+            };
+
+            // Check if there's already an entry for today
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const existingIndex = lifestyleLogs.findIndex(log => {
+                const logDate = new Date(log.date);
+                return logDate >= today && logDate < tomorrow;
+            });
+
+            if (existingIndex >= 0) {
+                lifestyleLogs[existingIndex] = newLog;
+            } else {
+                lifestyleLogs.push(newLog);
+            }
+
+            localStorage.setItem('lifestyleLogs', JSON.stringify(lifestyleLogs));
+
+            // Clear form
+            document.getElementById('sleepInput').value = '';
+            document.getElementById('workoutInput').value = '';
+            document.getElementById('screenTimeInput').value = '';
+            document.getElementById('mealsInput').value = '';
+            document.getElementById('stressInput').value = '';
+
+            // Refresh display
+            updateDisplay();
+            displayWeeklyTrend();
+
+            alert('Data lifestyle berhasil disimpan!');
+        }
+
+        function updateDisplay() {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const todayLog = lifestyleLogs.find(log => {
+                const logDate = new Date(log.date);
+                return logDate >= today && logDate < tomorrow;
+            });
+
+            if (todayLog) {
+                // Update score displays
+                document.getElementById('todayScore').textContent = todayLog.score + '%';
+                document.getElementById('todayScoreBadge').textContent = getScoreBadge(todayLog.score);
+                document.getElementById('todayScoreBadge').className = getScoreBadgeClass(todayLog.score);
+
+                // Update individual displays
+                document.getElementById('sleepDisplay').textContent = todayLog.sleep + ' jam';
+                document.getElementById('workoutDisplay').textContent = todayLog.workout + ' menit';
+                document.getElementById('mealsDisplay').textContent = todayLog.meals + 'x';
+                document.getElementById('screenTimeDisplay').textContent = todayLog.screenTime + ' jam';
+                document.getElementById('stressDisplay').textContent = 'Level ' + todayLog.stress;
+
+                // Update progress bars
+                document.getElementById('sleepProgress').style.width = Math.min((todayLog.sleep / 9) * 100, 100) + '%';
+                document.getElementById('workoutProgress').style.width = Math.min((todayLog.workout / 30) * 100, 100) + '%';
+                document.getElementById('mealsProgress').style.width = Math.min((todayLog.meals / 5) * 100, 100) + '%';
+                document.getElementById('screenTimeProgress').style.width = Math.max(0, 100 - (todayLog.screenTime / 8) * 100) + '%';
+                document.getElementById('stressProgress').style.width = Math.max(0, 100 - (todayLog.stress / 10) * 100) + '%';
+            } else {
+                document.getElementById('todayScore').textContent = '-';
+                document.getElementById('todayScoreBadge').textContent = 'No Data';
+                document.getElementById('todayScoreBadge').className = 'px-2 py-1 bg-gray-100 text-gray-800 text-xs rounded';
+            }
+
+            // Calculate weekly average
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            sevenDaysAgo.setHours(0, 0, 0, 0);
+
+            const weeklyLogs = lifestyleLogs.filter(log => new Date(log.date) >= sevenDaysAgo);
+            const weeklyAverage = weeklyLogs.length > 0 ? 
+                Math.round(weeklyLogs.reduce((sum, log) => sum + log.score, 0) / weeklyLogs.length) : 0;
+
+            document.getElementById('weeklyAverage').textContent = weeklyAverage + '%';
+            document.getElementById('weeklyProgressBar').style.width = weeklyAverage + '%';
+        }
+
+        function getScoreBadge(score) {
+            if (score >= 80) return 'Excellent';
+            if (score >= 60) return 'Good';
+            if (score >= 40) return 'Fair';
+            return 'Poor';
+        }
+
+        function getScoreBadgeClass(score) {
+            if (score >= 80) return 'px-2 py-1 bg-green-100 text-green-800 text-xs rounded';
+            if (score >= 60) return 'px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded';
+            if (score >= 40) return 'px-2 py-1 bg-yellow-100 text-yellow-800 text-xs rounded';
+            return 'px-2 py-1 bg-red-100 text-red-800 text-xs rounded';
+        }
+
+        function displayWeeklyTrend() {
+            const trendContainer = document.getElementById('weeklyTrend');
+            const noData = document.getElementById('noWeeklyData');
+
+            const sevenDaysAgo = new Date();
+            sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+            sevenDaysAgo.setHours(0, 0, 0, 0);
+
+            const weeklyLogs = lifestyleLogs.filter(log => new Date(log.date) >= sevenDaysAgo);
+
+            if (weeklyLogs.length === 0) {
+                trendContainer.classList.add('hidden');
+                noData.classList.remove('hidden');
+                return;
+            }
+
+            trendContainer.classList.remove('hidden');
+            noData.classList.add('hidden');
+
+            // Sort by date (newest first)
+            const sortedLogs = [...weeklyLogs].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            trendContainer.innerHTML = sortedLogs.map(log => `
+                <div class="flex items-center gap-4 p-4 border rounded-lg">
+                    <div class="flex-1">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="font-medium">
+                                ${new Date(log.date).toLocaleDateString('id-ID', {
+                                    weekday: 'long',
+                                    day: 'numeric',
+                                    month: 'short'
+                                })}
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold ${getScoreColor(log.score)}">
+                                    ${log.score}%
+                                </span>
+                                <span class="px-2 py-1 ${getScoreBadgeClass(log.score)}">
+                                    ${getScoreBadge(log.score)}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="h-2 rounded-full transition-all duration-300 ${getScoreBarColor(log.score)}" style="width: ${log.score}%"></div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getScoreColor(score) {
+            if (score >= 80) return 'text-green-600';
+            if (score >= 60) return 'text-blue-600';
+            if (score >= 40) return 'text-yellow-600';
+            return 'text-red-600';
+        }
+
+        function getScoreBarColor(score) {
+            if (score >= 80) return 'bg-green-600';
+            if (score >= 60) return 'bg-blue-600';
+            if (score >= 40) return 'bg-yellow-600';
+            return 'bg-red-600';
+        }
+    </script>
+</body>
+</html>

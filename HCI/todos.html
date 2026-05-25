@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo List - BULKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-check-square text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">Todo List Harian</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Total Tugas</span>
+                    <i class="fas fa-bullseye text-orange-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="totalTasks">0</div>
+                <p class="text-xs text-gray-500">tugas hari ini</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Selesai</span>
+                    <i class="fas fa-check-circle text-green-500"></i>
+                </div>
+                <div class="text-2xl font-bold text-green-600" id="completedTasks">0</div>
+                <p class="text-xs text-gray-500">tugas selesai</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Progress</span>
+                    <i class="fas fa-clock text-blue-500"></i>
+                </div>
+                <div class="text-2xl font-bold text-orange-500" id="progressPercentage">0%</div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                    <div id="progressBar" class="bg-orange-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Task Section -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Tambah Tugas Baru</h2>
+            <p class="text-gray-600 mb-4">Tambahkan tugas yang ingin Anda selesaikan hari ini</p>
+            
+            <div class="flex gap-2">
+                <input type="text" id="newTaskInput" placeholder="Masukkan tugas baru..." class="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500" onkeypress="handleTaskInputKeypress(event)">
+                <button onclick="addTask()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg transition">
+                    <i class="fas fa-plus"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Todo List -->
+        <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-900">Daftar Tugas</h2>
+                    <p class="text-gray-600">Tugas hari ini akan otomatis reset setiap pukul 00:00</p>
+                </div>
+                <button onclick="resetTodos()" class="flex items-center gap-2 text-gray-600 hover:text-gray-800 px-3 py-1 rounded-lg hover:bg-gray-100">
+                    <i class="fas fa-redo"></i>
+                    <span>Reset</span>
+                </button>
+            </div>
+            
+            <div id="todoList" class="space-y-3">
+                <!-- Todos will be loaded here -->
+            </div>
+
+            <div id="noTodos" class="text-center py-12">
+                <i class="fas fa-check-square text-6xl text-gray-300 mx-auto mb-4"></i>
+                <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Tugas</h3>
+                <p class="text-gray-600 mb-4">Tambahkan tugas pertama Anda untuk memulai hari yang produktif!</p>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-xl font-semibold text-gray-900 mb-4">Tips Produktivitas</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <h4 class="font-semibold text-blue-900 mb-2">
+                        <i class="fas fa-bullseye mr-2"></i>Mulai dengan Kecil
+                    </h4>
+                    <p class="text-sm text-blue-700">Pecah tugas besar menjadi bagian-bagian kecil yang lebih mudah dikelola.</p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <h4 class="font-semibold text-green-900 mb-2">
+                        <i class="fas fa-clock mr-2"></i>Time Blocking
+                    </h4>
+                    <p class="text-sm text-green-700">Alokasikan waktu spesifik untuk setiap tugas agar lebih fokus.</p>
+                </div>
+                <div class="p-4 bg-orange-50 rounded-lg">
+                    <h4 class="font-semibold text-orange-900 mb-2">
+                        <i class="fas fa-trophy mr-2"></i>Reward System
+                    </h4>
+                    <p class="text-sm text-orange-700">Beri reward kecil setelah menyelesaikan tugas penting.</p>
+                </div>
+                <div class="p-4 bg-purple-50 rounded-lg">
+                    <h4 class="font-semibold text-purple-900 mb-2">
+                        <i class="fas fa-mobile-alt mr-2"></i>Digital Detox
+                    </h4>
+                    <p class="text-sm text-purple-700">Kurangi gangguan digital saat fokus menyelesaikan tugas.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTodos();
+            updateStats();
+        });
+
+        function loadTodos() {
+            const savedTodos = localStorage.getItem('todos');
+            if (savedTodos) {
+                todos = JSON.parse(savedTodos);
+            }
+            displayTodos();
+        }
+
+        function displayTodos() {
+            const todoList = document.getElementById('todoList');
+            const noTodos = document.getElementById('noTodos');
+
+            // Filter today's todos
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const todayTodos = todos.filter(todo => {
+                const todoDate = new Date(todo.date);
+                return todoDate >= today && todoDate < tomorrow;
+            });
+
+            if (todayTodos.length === 0) {
+                todoList.classList.add('hidden');
+                noTodos.classList.remove('hidden');
+                return;
+            }
+
+            todoList.classList.remove('hidden');
+            noTodos.classList.add('hidden');
+
+            todoList.innerHTML = todayTodos.map(todo => `
+                <div class="flex items-center gap-3 p-4 border rounded-lg hover:bg-gray-50 transition ${todo.status ? 'bg-green-50 border-green-200' : 'bg-white border-gray-200'}">
+                    <input type="checkbox" ${todo.status ? 'checked' : ''} onchange="toggleTask('${todo.id}')" class="w-5 h-5 text-orange-500 rounded focus:ring-orange-500">
+                    <div class="flex-1">
+                        <p class="font-medium ${todo.status ? 'line-through text-gray-500' : 'text-gray-900'}">${todo.task}</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <i class="fas fa-calendar text-gray-400 text-xs"></i>
+                            <span class="text-xs text-gray-500">
+                                ${new Date(todo.date).toLocaleDateString('id-ID', {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                })}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${todo.status ? '<span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Selesai</span>' : ''}
+                        <button onclick="deleteTask('${todo.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            // Filter today's todos
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            const todayTodos = todos.filter(todo => {
+                const todoDate = new Date(todo.date);
+                return todoDate >= today && todoDate < tomorrow;
+            });
+
+            const totalTasks = todayTodos.length;
+            const completedTasks = todayTodos.filter(todo => todo.status).length;
+            const completionRate = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
+
+            document.getElementById('totalTasks').textContent = totalTasks;
+            document.getElementById('completedTasks').textContent = completedTasks;
+            document.getElementById('progressPercentage').textContent = completionRate + '%';
+            document.getElementById('progressBar').style.width = completionRate + '%';
+        }
+
+        function handleTaskInputKeypress(event) {
+            if (event.key === 'Enter') {
+                addTask();
+            }
+        }
+
+        function addTask() {
+            const input = document.getElementById('newTaskInput');
+            const task = input.value.trim();
+
+            if (!task) {
+                alert('Masukkan tugas yang valid');
+                return;
+            }
+
+            const newTodo = {
+                id: Date.now().toString(),
+                task: task,
+                status: false,
+                date: new Date().toISOString()
+            };
+
+            todos.push(newTodo);
+            localStorage.setItem('todos', JSON.stringify(todos));
+
+            input.value = '';
+            displayTodos();
+            updateStats();
+        }
+
+        function toggleTask(todoId) {
+            const todo = todos.find(t => t.id === todoId);
+            if (todo) {
+                todo.status = !todo.status;
+                localStorage.setItem('todos', JSON.stringify(todos));
+                displayTodos();
+                updateStats();
+            }
+        }
+
+        function deleteTask(todoId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus tugas ini?')) return;
+
+            todos = todos.filter(todo => todo.id !== todoId);
+            localStorage.setItem('todos', JSON.stringify(todos));
+            displayTodos();
+            updateStats();
+        }
+
+        function resetTodos() {
+            if (!confirm('Apakah Anda yakin ingin mereset semua todo?')) return;
+
+            // Remove today's todos
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+
+            todos = todos.filter(todo => {
+                const todoDate = new Date(todo.date);
+                return !(todoDate >= today && todoDate < tomorrow);
+            });
+
+            localStorage.setItem('todos', JSON.stringify(todos));
+            displayTodos();
+            updateStats();
+        }
+
+        // Auto-reset todos at midnight
+        function checkMidnightReset() {
+            const now = new Date();
+            const midnight = new Date();
+            midnight.setHours(24, 0, 0, 0);
+            
+            const timeUntilMidnight = midnight - now;
+            
+            if (timeUntilMidnight <= 0) {
+                // It's midnight or past midnight, reset todos
+                resetTodos();
+            }
+        }
+
+        // Check every minute
+        setInterval(checkMidnightReset, 60000);
+    </script>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Progress Tracker - BULKS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        .progress-ring {
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-sm border-b">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="index.html" class="flex items-center gap-2">
+                        <i class="fas fa-arrow-left text-gray-600"></i>
+                        <span>Kembali ke Dashboard</span>
+                    </a>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-orange-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">Progress Tracker</span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Berat Saat Ini</span>
+                    <i class="fas fa-weight text-orange-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="currentWeight">-</div>
+                <p class="text-xs text-gray-500">terakhir diukur</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Perubahan</span>
+                    <i class="fas fa-chart-line text-blue-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="weightChange">-</div>
+                <p class="text-xs text-gray-500" id="weightChangePercent">-</p>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Target Progress</span>
+                    <i class="fas fa-bullseye text-green-500"></i>
+                </div>
+                <div class="text-2xl font-bold text-green-500" id="targetProgress">-</div>
+                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                    <div id="targetProgressBar" class="bg-green-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-sm font-medium text-gray-600">Total Entries</span>
+                    <i class="fas fa-calendar text-purple-500"></i>
+                </div>
+                <div class="text-2xl font-bold" id="totalEntries">-</div>
+                <p class="text-xs text-gray-500">catatan progress</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Add New Entry -->
+            <div class="lg:col-span-1">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Tambah Progress Baru</h2>
+                    <p class="text-gray-600 mb-4">Catat berat badan dan foto progres hari ini</p>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Berat Badan (kg)</label>
+                            <input type="number" id="weightInput" step="0.1" placeholder="65.5" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Foto Progress (Opsional)</label>
+                            <div id="photoPreview" class="hidden">
+                                <img id="previewImage" src="" alt="Preview" class="w-full h-48 object-cover rounded-lg mb-2">
+                                <button onclick="removePhoto()" class="text-red-500 hover:text-red-700 text-sm">
+                                    <i class="fas fa-trash mr-1"></i>Hapus Foto
+                                </button>
+                            </div>
+                            <div id="photoUpload" class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                                <i class="fas fa-camera text-4xl text-gray-400 mb-4"></i>
+                                <p class="text-sm text-gray-600 mb-2">Klik untuk upload foto</p>
+                                <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)">
+                                <button onclick="document.getElementById('photoInput').click()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg">
+                                    <i class="fas fa-upload mr-2"></i>Pilih Foto
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="addProgressEntry()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2 rounded-lg transition">
+                            <i class="fas fa-plus mr-2"></i>Tambah Entry
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress History -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h2 class="text-xl font-semibold text-gray-900 mb-4">Riwayat Progress</h2>
+                    <p class="text-gray-600 mb-4">Timeline perubahan berat badan Anda</p>
+                    
+                    <div id="progressHistory" class="space-y-4">
+                        <!-- Progress entries will be loaded here -->
+                    </div>
+
+                    <div id="noProgress" class="text-center py-12">
+                        <i class="fas fa-chart-line text-6xl text-gray-300 mx-auto mb-4"></i>
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">Belum Ada Data</h3>
+                        <p class="text-gray-600 mb-4">Mulai tracking progress Anda dengan menambahkan entry pertama.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tips Section -->
+        <div class="mt-8">
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-xl font-semibold text-gray-900 mb-4">Tips Tracking Progress</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 bg-blue-50 rounded-lg">
+                        <h4 class="font-semibold text-blue-900 mb-2">
+                            <i class="fas fa-clock mr-2"></i>Konsistensi adalah Kunci
+                        </h4>
+                        <p class="text-sm text-blue-700">Ukur berat badan pada waktu yang sama setiap hari untuk hasil yang akurat.</p>
+                    </div>
+                    <div class="p-4 bg-green-50 rounded-lg">
+                        <h4 class="font-semibold text-green-900 mb-2">
+                            <i class="fas fa-camera mr-2"></i>Foto Progress
+                        </h4>
+                        <p class="text-sm text-green-700">Ambil foto dengan lighting yang sama dan pose yang konsisten.</p>
+                    </div>
+                    <div class="p-4 bg-orange-50 rounded-lg">
+                        <h4 class="font-semibold text-orange-900 mb-2">
+                            <i class="fas fa-chart-line mr-2"></i>Fokus pada Trend
+                        </h4>
+                        <p class="text-sm text-orange-700">Jangan fokus pada fluktuasi harian, lihat trend mingguan dan bulanan.</p>
+                    </div>
+                    <div class="p-4 bg-purple-50 rounded-lg">
+                        <h4 class="font-semibold text-purple-900 mb-2">
+                            <i class="fas fa-bullseye mr-2"></i>Realistis
+                        </h4>
+                        <p class="text-sm text-purple-700">Target penurunan/kenaikan berat yang sehat adalah 0.5-1 kg per minggu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let selectedPhoto = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProgressData();
+            updateStats();
+        });
+
+        function loadProgressData() {
+            const savedProgress = localStorage.getItem('progress');
+            if (savedProgress) {
+                progressData = JSON.parse(savedProgress);
+            }
+            displayProgressHistory();
+        }
+
+        function displayProgressHistory() {
+            const historyContainer = document.getElementById('progressHistory');
+            const noProgress = document.getElementById('noProgress');
+
+            if (progressData.length === 0) {
+                historyContainer.classList.add('hidden');
+                noProgress.classList.remove('hidden');
+                return;
+            }
+
+            historyContainer.classList.remove('hidden');
+            noProgress.classList.add('hidden');
+
+            // Sort by date (newest first)
+            const sortedProgress = [...progressData].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            historyContainer.innerHTML = sortedProgress.map((entry, index) => {
+                const previousEntry = sortedProgress[index + 1];
+                const weightChange = previousEntry ? entry.weight - previousEntry.weight : 0;
+                const isLatest = index === 0;
+
+                return `
+                    <div class="flex items-center gap-4 p-4 border rounded-lg hover:bg-gray-50 transition">
+                        <div class="flex-shrink-0">
+                            ${entry.photo ? 
+                                `<img src="${entry.photo}" alt="Progress" class="w-16 h-16 object-cover rounded-lg">` :
+                                `<div class="w-16 h-16 bg-gray-200 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-camera text-gray-400"></i>
+                                </div>`
+                            }
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="font-semibold text-lg">${entry.weight} kg</span>
+                                ${isLatest ? '<span class="px-2 py-1 bg-green-100 text-green-800 text-xs rounded">Terbaru</span>' : ''}
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                ${new Date(entry.date).toLocaleDateString('id-ID', {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric'
+                                })}
+                            </div>
+                            ${previousEntry ? `
+                                <div class="text-sm mt-1">
+                                    <span class="font-medium ${weightChange >= 0 ? 'text-green-600' : 'text-red-600'}">
+                                        ${weightChange >= 0 ? '+' : ''}${weightChange.toFixed(1)} kg
+                                    </span>
+                                    <span class="text-gray-500 ml-1">dari sebelumnya</span>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <button onclick="deleteProgressEntry('${entry.id}')" class="text-red-500 hover:text-red-700 hover:bg-red-50 p-2 rounded">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function updateStats() {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser') || '{}');
+            
+            if (progressData.length === 0) {
+                document.getElementById('currentWeight').textContent = '-';
+                document.getElementById('weightChange').textContent = '-';
+                document.getElementById('weightChangePercent').textContent = '-';
+                document.getElementById('targetProgress').textContent = '-';
+                document.getElementById('totalEntries').textContent = '0';
+                return;
+            }
+
+            // Sort by date (newest first)
+            const sortedProgress = [...progressData].sort((a, b) => new Date(b.date) - new Date(a.date));
+            const latestWeight = sortedProgress[0].weight;
+            const firstWeight = sortedProgress[sortedProgress.length - 1].weight;
+
+            // Update current weight
+            document.getElementById('currentWeight').textContent = latestWeight + ' kg';
+
+            // Calculate weight change
+            const weightChange = latestWeight - firstWeight;
+            const weightChangePercent = firstWeight > 0 ? (weightChange / firstWeight) * 100 : 0;
+            
+            document.getElementById('weightChange').textContent = (weightChange >= 0 ? '+' : '') + weightChange.toFixed(1) + ' kg';
+            document.getElementById('weightChangePercent').textContent = (weightChangePercent >= 0 ? '+' : '') + weightChangePercent.toFixed(1) + '%';
+            
+            // Update weight change color
+            const weightChangeElement = document.getElementById('weightChange');
+            weightChangeElement.className = `text-2xl font-bold ${weightChange >= 0 ? 'text-green-600' : 'text-red-600'}`;
+
+            // Calculate target progress
+            const targetWeight = currentUser.target === 'bulking' ? currentUser.weight + 5 : 
+                               currentUser.target === 'cutting' ? currentUser.weight - 5 : 
+                               currentUser.weight;
+            
+            const totalChange = targetWeight - currentUser.weight;
+            const currentChange = latestWeight - currentUser.weight;
+            const targetProgress = totalChange === 0 ? 100 : Math.max(0, Math.min(100, (currentChange / totalChange) * 100));
+            
+            document.getElementById('targetProgress').textContent = Math.round(targetProgress) + '%';
+            document.getElementById('targetProgressBar').style.width = targetProgress + '%';
+
+            // Update total entries
+            document.getElementById('totalEntries').textContent = progressData.length;
+        }
+
+        function handlePhotoSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                selectedPhoto = file;
+                const reader = new FileReader();
+                reader.onloadend = function() {
+                    document.getElementById('previewImage').src = reader.result;
+                    document.getElementById('photoPreview').classList.remove('hidden');
+                    document.getElementById('photoUpload').classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function removePhoto() {
+            selectedPhoto = null;
+            document.getElementById('photoPreview').classList.add('hidden');
+            document.getElementById('photoUpload').classList.remove('hidden');
+            document.getElementById('photoInput').value = '';
+        }
+
+        function addProgressEntry() {
+            const weightInput = document.getElementById('weightInput');
+            const weight = parseFloat(weightInput.value);
+
+            if (!weight || weight <= 0) {
+                alert('Masukkan berat badan yang valid');
+                return;
+            }
+
+            const newEntry = {
+                id: Date.now().toString(),
+                date: new Date().toISOString(),
+                weight: weight,
+                photo: selectedPhoto ? URL.createObjectURL(selectedPhoto) : null
+            };
+
+            progressData.push(newEntry);
+            localStorage.setItem('progress', JSON.stringify(progressData));
+
+            // Reset form
+            weightInput.value = '';
+            removePhoto();
+
+            // Refresh display
+            displayProgressHistory();
+            updateStats();
+
+            alert('Progress berhasil ditambahkan!');
+        }
+
+        function deleteProgressEntry(entryId) {
+            if (!confirm('Apakah Anda yakin ingin menghapus entry ini?')) return;
+
+            progressData = progressData.filter(entry => entry.id !== entryId);
+            localStorage.setItem('progress', JSON.stringify(progressData));
+
+            displayProgressHistory();
+            updateStats();
+        }
+    </script>
+</body>
+</html>
